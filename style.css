@@ -1051,7 +1051,7 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
 /* ---------- адаптив ---------- */
 
 @media (max-width: 700px) {
-  .app { flex-direction: column; height: auto; min-height: 100vh; padding-bottom: 76px; }
+  .app { flex-direction: column; height: auto; min-height: 100vh; padding-top: 52px; padding-bottom: 76px; }
   main { margin: 14px; padding: 20px 16px; }
   header { flex-wrap: wrap; }
   #task-form:not([hidden]) { flex-direction: column; }
@@ -1073,7 +1073,21 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
     background: var(--surface);
     border-top: 1px solid var(--line);
   }
-  .logo { display: none; }
+  /* лого уезжает в тонкую полоску сверху */
+  .logo {
+    position: fixed;
+    z-index: 14;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 52px;
+    margin: 0;
+    padding: 0 26px;
+    display: flex;
+    align-items: center;
+    background: var(--page);
+  }
+  .logo svg { width: 40px; height: 34px; }
   #nav { display: flex; flex: 1; gap: 4px; min-width: 0; }
   nav button, .settings-button {
     flex-direction: column;
