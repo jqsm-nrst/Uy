@@ -13,7 +13,10 @@ clock.addEventListener('click', event => {
   if (!button) return
 
   const day = 24 * 60
-  now = (now + Number(button.dataset.step) + day) % day
+  const next = now + Number(button.dataset.step)
+  if (next >= day) shiftDay(1) // перевели через полночь вперёд: наступил следующий день
+  if (next < 0) shiftDay(-1)
+  now = (next + day) % day
   live = false
   render()
 })

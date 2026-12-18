@@ -47,6 +47,17 @@
   --tone-2: hsl(0 0% var(--l-t2));
   --tone-3: hsl(0 0% var(--l-t3));
 
+  /* акцентные цвета состояний: всё хорошо, внимание, проблема */
+  --green: hsl(145 58% 36%);
+  --yellow: hsl(38 92% 46%);
+  --red: hsl(2 74% 52%);
+  --green-soft: hsl(145 55% 92%);
+  --yellow-soft: hsl(42 95% 90%);
+  --red-soft: hsl(2 85% 94%);
+  /* приглушённые: для больших заливок, где яркий цвет режет глаз */
+  --green-mute: hsl(145 32% 70%);
+  --yellow-mute: hsl(40 60% 74%);
+
   --fast: .25s ease;
   --tt: .18s;   /* скорость смены темы */
 
@@ -64,6 +75,15 @@
   --l-line: 21%;  --l-line2: 30%;   --l-tint: 23%;
   --l-text: 93%;  --l-muted: 62%;   --l-accent: 92%; --l-fg: 8%;
   --l-t1: 70%;    --l-t2: 45%;      --l-t3: 22%;
+
+  --green: hsl(145 52% 52%);
+  --yellow: hsl(42 92% 58%);
+  --red: hsl(2 82% 64%);
+  --green-soft: hsl(145 35% 17%);
+  --yellow-soft: hsl(40 45% 17%);
+  --red-soft: hsl(2 40% 19%);
+  --green-mute: hsl(145 22% 36%);
+  --yellow-mute: hsl(40 32% 42%);
 }
 
 /* пока тема меняется, свои переходы у элементов выключены (см. appearance.js) */
@@ -104,7 +124,7 @@ aside {
 }
 
 /* иконка и текст на одной линии */
-.logo, nav button, #notes h2, #robots-box h2, #banner, #list b:has(.icon) {
+.logo, nav button, #robots-box h2, #banner, #list b:has(.icon), #list b:has(.pa) {
   display: flex;
   align-items: center;
 }
@@ -128,13 +148,13 @@ nav button {
 nav button:hover { background: var(--hover); color: var(--text); }
 nav button.active { background: var(--accent-soft); color: var(--text); font-weight: 600; }
 
-/* Справа два блока друг под другом: узкая шапка и содержимое под ней.
-   Линия между ними общая, а углы у обоих скруглены: на стыке рамка
-   расходится двумя дугами, вверх и вниз, как лежащая буква Y. */
+/* Посередине один контейнер: сверху узкая шапка, под ней содержимое.
+   Они сращены: на стыке углов нет, только тонкая линия-разделитель,
+   скруглены лишь внешние углы всего контейнера. */
 main {
   flex: 1;
   min-width: 0;
-  margin: 14px;
+  margin: 14px 0;
   display: flex;
   flex-direction: column;
 }
@@ -144,34 +164,213 @@ header {
   z-index: 6;
   flex-shrink: 0;
   display: grid;
-  grid-template-columns: 1fr minmax(200px, 340px) 1fr;
+  grid-template-columns: 1fr minmax(120px, 340px) 1fr;
   align-items: center;
   gap: 16px;
   height: 56px;
   padding: 0 12px 0 20px;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 20px 20px 14px 14px;
+  border-radius: 20px 20px 0 0;
 }
+.header-left { grid-column: 1; display: flex; align-items: center; gap: 6px; }
 .search { grid-column: 2; }
 .header-right { grid-column: 3; display: flex; align-items: center; justify-self: end; gap: 8px; }
 
 .content {
   flex: 1;
   min-height: 0;
-  margin-top: -1px; /* верхняя рамка ложится на нижнюю рамку шапки: линия одна */
   overflow-y: auto;
   scrollbar-width: none;
   padding: 24px 32px 48px;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 14px 14px 20px 20px;
+  border-top: 0; /* разделителем служит нижняя рамка шапки */
+  border-radius: 0 0 20px 20px;
 }
+
+/* ---------- правая панель: задачи и заметки ---------- */
+
+.right {
+  width: 320px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.right::-webkit-scrollbar { display: none; }
+
+/* Панель всегда влезает в экран: «Кто сейчас дома» виден целиком,
+   а длинные списки задач и заметок прокручиваются внутри своих блоков. */
+.side-box {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+#side-tasks { flex: 0 1 auto; min-height: 210px; }
+#notes { flex: 0 3 auto; min-height: auto; }
+#home-box { flex-shrink: 0; }
+#side-task-list, #note-list { min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+.side-box > :not(ul) { flex-shrink: 0; }
+.side-box h2 { display: flex; align-items: center; margin: 0 0 12px; font-size: 16px; }
+.side-box .count {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--soft);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.side-day { margin: -6px 0 8px; color: var(--muted); font-size: 12px; font-weight: 600; }
+
+#side-task-list { list-style: none; margin: 0; padding: 0; }
+#side-task-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+#side-task-list li:last-child { border-bottom: 0; }
+#side-task-list li.none { padding: 10px 12px; border: 0; border-radius: 10px; background: var(--soft); color: var(--muted); font-size: 13px; }
+#side-task-list li input { margin-top: 1px; }
+.side-task {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.side-task span { display: block; font-size: 14px; font-weight: 500; overflow-wrap: anywhere; transition: color var(--fast); }
+.side-task small { display: block; color: var(--muted); font-size: 12px; }
+.side-task:hover span { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+#side-task-list .checked span { text-decoration: line-through; color: var(--muted); }
+#side-task-list .problem small { color: var(--red); font-weight: 600; }
+#side-task-list .mine small { color: var(--text); font-weight: 600; }
+.side-link {
+  width: 100%;
+  margin-top: 10px;
+  padding: 8px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--soft);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--fast);
+}
+.side-link:hover { background: var(--accent-soft); }
 .content::-webkit-scrollbar { display: none; }
 
 .page-title { margin-bottom: 22px; }
 h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
 .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 14px; line-height: 1.4; }
+
+/* ---------- аватарки семьи ---------- */
+
+/* цвет задаёт --h (оттенок) из people.js: светлый фон и линии того же цвета */
+.pa {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: hsl(var(--h) 85% 93%);
+  color: hsl(var(--h) 62% 38%);
+}
+:root[data-theme="dark"] .pa { background: hsl(var(--h) 35% 20%); color: hsl(var(--h) 75% 74%); }
+.pa svg { width: 25px; height: 25px; }
+.pa.small { width: 30px; height: 30px; margin: 0; }
+.pa.small svg { width: 20px; height: 20px; }
+.who .pa, .profile .pa { width: 32px; height: 32px; margin: 0; }
+.who .pa svg, .profile .pa svg { width: 21px; height: 21px; }
+
+/* ---------- профиль внизу левой панели ---------- */
+
+.profile-wrap { margin-top: auto; }
+.profile-button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--fast), border-color var(--fast);
+}
+.profile-button:hover { border-color: var(--line-strong); }
+.profile-button .pa { margin-right: 10px; }
+.profile-text { flex: 1; min-width: 0; }
+.profile-text b { display: block; font-size: 14px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.profile-text small { display: block; color: var(--muted); font-size: 11px; }
+.profile-button::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  margin: 0 4px 0 8px;
+  border: solid var(--muted);
+  border-width: 2px 0 0 2px;
+  transform: translateY(2px) rotate(45deg);
+}
+.up .popup { top: auto; bottom: calc(100% + 8px); left: 0; right: 0; transform: translateY(6px) scale(.98); }
+.up .popup.open { transform: none; }
+.profile { padding: 14px 8px 8px; }
+.profile h3 { margin: 0 8px 8px; font-size: 13px; color: var(--muted); }
+.profile button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  text-align: left;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background var(--fast);
+}
+.profile button:hover { background: var(--soft); }
+.profile button.selected { background: var(--accent-soft); font-weight: 600; }
+
+/* ---------- кто сейчас дома (правая панель) ---------- */
+
+#home-list { list-style: none; margin: 0; padding: 0; }
+#home-list li {
+  display: flex;
+  align-items: center;
+  padding: 7px 6px;
+  margin: 0 -6px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background var(--fast), opacity var(--fast);
+}
+#home-list li:hover { background: var(--soft); }
+#home-list li { padding-top: 5px; padding-bottom: 5px; }
+#home-list .pa { width: 34px; height: 34px; }
+#home-list .pa svg { width: 22px; height: 22px; }
+#home-list li.away { opacity: .6; }
+#home-list li.away:hover { opacity: 1; }
+#home-list li div { flex: 1; min-width: 0; }
+#home-list b { display: block; font-size: 14px; font-weight: 600; }
+#home-list small { display: block; color: var(--muted); font-size: 12px; }
+#home-list li.none { padding: 10px 12px; margin: 0; background: var(--soft); color: var(--muted); font-size: 13px; cursor: default; }
+.presence-dot { width: 8px; height: 8px; flex-shrink: 0; border: 1.5px solid var(--muted); border-radius: 50%; }
+#home-list li:not(.away) .presence-dot { background: var(--green); border-color: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
 
 /* ---------- поиск ---------- */
 
@@ -320,6 +519,126 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
 .search.appearing .search-results button { animation-delay: calc(var(--i, 0) * 30ms + 40ms); }
 @keyframes search-in { from { opacity: 0; translate: 0 -6px; } }
 
+/* ---------- город и погода ---------- */
+
+.place-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  height: 34px;
+  padding: 0 14px 0 8px;
+  margin-left: -8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--fast);
+}
+.place-button:hover { background: var(--soft); }
+.place-button .icon { width: 17px; height: 17px; margin: 0; color: var(--muted); }
+.place-button b { font-weight: 600; }
+#place-district { color: var(--muted); }
+#place-district:empty { display: none; }
+.place-button::after {
+  content: '';
+  width: 5px;
+  height: 5px;
+  flex-shrink: 0;
+  margin-left: 4px;
+  border: solid var(--muted);
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform var(--fast);
+}
+.place-button:has(+ .open)::after { transform: translateY(1px) rotate(225deg); }
+
+.place-wrap .popup { left: 0; right: auto; }
+.place-popup { width: 260px; padding: 8px; }
+#place-search {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--soft);
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color var(--fast);
+}
+#place-search:focus { border-color: var(--line-strong); }
+#place-search::-webkit-search-cancel-button { display: none; }
+#place-list { max-height: 320px; overflow-y: auto; scrollbar-width: thin; }
+.place-heading {
+  display: block;
+  padding: 10px 8px 4px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.place-row, .place-back {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  text-align: left;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background var(--fast);
+}
+.place-row:hover, .place-back:hover { background: var(--soft); }
+.place-row.selected { background: var(--accent-soft); }
+.place-row span { flex: 1; min-width: 0; }
+.place-row b { display: block; font-weight: 500; }
+.place-row.selected b { font-weight: 700; }
+.place-row small { display: block; color: var(--muted); font-size: 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.place-row small:empty { display: none; }
+/* у города есть районы: стрелка вправо */
+.place-row.has-more { padding-right: 14px; }
+.place-row.has-more::after {
+  content: '';
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  margin: 0 2px 0 10px;
+  border: solid var(--muted);
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+}
+.place-back { margin-top: 6px; color: var(--muted); font-size: 13px; font-weight: 600; }
+.place-empty { margin: 0; padding: 12px 8px; color: var(--muted); font-size: 13px; }
+
+/* погода: иконка неба, термометр и градусы */
+.weather {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-left: 10px;
+  border-left: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: default;
+}
+.weather[hidden] { display: none; }
+.weather .icon { width: 18px; height: 18px; margin: 0; }
+.weather .icon:first-child { margin-right: 6px; }
+.weather .icon[data-icon="thermo"] { width: 16px; height: 16px; color: var(--muted); }
+
+/* на узком экране район не пишем, только город */
+@media (max-width: 1280px) {
+  #place-district { display: none; }
+  .weather .icon[data-icon="thermo"] { display: none; }
+}
+
 /* ---------- часы ---------- */
 
 .clock {
@@ -377,7 +696,6 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
   transform: translateY(-6px) scale(.98);
   transition: opacity var(--fast), transform var(--fast), visibility var(--fast);
 }
-.left .popup { right: auto; left: 0; }
 .popup.open { opacity: 1; visibility: visible; transform: none; }
 
 .round-button {
@@ -405,8 +723,8 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
   padding: 0 4px;
   border: 2px solid var(--surface);
   border-radius: 10px;
-  background: var(--accent);
-  color: var(--accent-fg);
+  background: var(--red);
+  color: #fff;
   font-size: 9px;
   font-weight: 700;
   line-height: 12px;
@@ -434,19 +752,23 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
 
 /* ---------- дата и календарь ---------- */
 
-.date-row { margin-bottom: 16px; }
-.date-row .popup-wrap { width: fit-content; }
+/* заголовок слева, дата справа на той же линии */
+.page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+.page-head .page-title { margin-bottom: 0; min-width: 0; }
+.date-wrap { flex-shrink: 0; }
+.date-wrap[hidden] { display: none; }
 .date-button {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 8px 12px;
-  margin-left: -12px;
+  margin-right: -12px;
   border: 0;
   border-radius: 12px;
   background: transparent;
   font-size: 18px;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   transition: background var(--fast);
 }
@@ -622,7 +944,7 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
 #list > li.done { background: var(--soft); }
 #list b { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
 #list p { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
-#list p.warning { color: var(--text); font-size: 13px; font-weight: 600; }
+#list p.warning { color: var(--red); font-size: 13px; font-weight: 600; }
 #list .heading { grid-column: 1 / -1; padding: 12px 0 0; font-weight: 600; }
 #list .empty { grid-column: 1 / -1; padding: 16px; background: var(--soft); color: var(--muted); font-size: 14px; }
 
@@ -683,19 +1005,11 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
   border: 1.5px solid var(--muted);
   border-radius: 50%;
 }
-.presence.home::before { background: var(--text); border-color: var(--text); }
+.presence.home::before { background: var(--green); border-color: var(--green); }
+#list p.presence.home { color: var(--green); }
 
 /* ---------- заметки ---------- */
 
-#notes {
-  margin-top: 28px;
-  padding: 20px;
-  max-width: 520px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-}
-#notes h2 { margin: 0 0 14px; font-size: 18px; }
 #note-form { display: flex; gap: 8px; }
 #note-list { list-style: none; margin: 8px 0 0; padding: 0; }
 #note-list li {
@@ -707,7 +1021,7 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
   font-size: 14px;
 }
 #note-list li:last-child { border-bottom: 0; }
-#note-list input, .person-tasks input {
+#note-list input, .person-tasks input, #side-task-list input {
   appearance: none;
   position: relative;
   width: 23px;
@@ -720,23 +1034,23 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
   cursor: pointer;
   transition: border-color var(--fast);
 }
-#note-list input:hover, .person-tasks input:hover { border-color: var(--muted); }
-#note-list input:checked, .person-tasks input:checked { border-color: var(--text); }
-#note-list input::after, .person-tasks input::after {
+#note-list input:hover, .person-tasks input:hover, #side-task-list input:hover { border-color: var(--muted); }
+#note-list input:checked, .person-tasks input:checked, #side-task-list input:checked { border-color: var(--green); background: var(--green-soft); }
+#note-list input::after, .person-tasks input::after, #side-task-list input::after {
   content: '';
   position: absolute;
   left: 7px;
   top: 3.5px;
   width: 4.5px;
   height: 10px;
-  border: solid var(--text);
+  border: solid var(--green);
   border-width: 0 1.75px 1.75px 0;
   border-radius: 1px;
   opacity: 0;
   transform: rotate(45deg) scale(.5);
   transition: opacity var(--fast), transform var(--fast);
 }
-#note-list input:checked::after, .person-tasks input:checked::after { opacity: 1; transform: rotate(45deg); }
+#note-list input:checked::after, .person-tasks input:checked::after, #side-task-list input:checked::after { opacity: 1; transform: rotate(45deg); }
 #note-list span { flex: 1; overflow-wrap: anywhere; transition: color var(--fast); }
 #note-list .checked span { text-decoration: line-through; color: var(--muted); }
 #note-list button, #notice-list button {
@@ -755,7 +1069,7 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
 /* ---------- сводка по роботам (на Обзоре) ---------- */
 
 #robots-box {
-  margin-top: 28px;
+  margin-bottom: 24px;
   padding: 20px;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -764,7 +1078,7 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
 #robots-box[hidden] { display: none; }
 #robots-box h2 { margin: 0 0 14px; font-size: 18px; }
 
-.summary { display: grid; grid-template-columns: repeat(3, minmax(0, 180px)); gap: 8px; }
+.summary { display: grid; grid-template-columns: repeat(4, minmax(0, 180px)); gap: 8px; margin-bottom: 4px; }
 .stat {
   min-width: 0;
   padding: 10px 12px;
@@ -773,6 +1087,10 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
 }
 .stat b { display: block; font-size: 22px; font-weight: 600; line-height: 1.2; }
 .stat span { display: block; color: var(--muted); font-size: 12px; line-height: 1.3; }
+.stat { border: 1px solid transparent; }
+.stat.good b { color: var(--green); }
+.stat.bad { background: var(--red-soft); }
+.stat.bad b { color: var(--red); }
 
 #robot-list {
   list-style: none;
@@ -843,17 +1161,23 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
   border-radius: 50%;
   background: var(--line-strong);
 }
-.g-working .dot { background: var(--accent); }
-.g-returning .dot { background: var(--tone-2); }
+.g-working .dot { background: var(--green); }
+.g-returning .dot { background: var(--yellow); }
 .g-returning .arc, .g-station .arc { stroke: var(--tone-2); }
 .g-station .icon { color: var(--muted); }
 .g-help .arc { stroke: var(--text); }
-.g-help .dot { background: var(--accent); animation: pulse 1.6s ease-in-out infinite; }
+.g-help .dot { background: var(--red); animation: pulse 1.6s ease-in-out infinite; }
+.g-help .icon { color: var(--red); }
+#robot-list li.g-help { background: var(--red-soft); border-color: transparent; }
 .g-help.low .track { stroke-dasharray: 3 3; }
 @keyframes pulse { 50% { opacity: .25; } }
 .g-inactive .arc { stroke: var(--line-strong); }
 .g-inactive .icon { color: var(--muted); }
-#robot-list li.low .arc { stroke: var(--text); }
+/* кольцо заряда: зелёное полное, жёлтое среднее, красное мало */
+#robot-list li.lvl-full .arc { stroke: var(--green); }
+#robot-list li.lvl-mid .arc { stroke: var(--yellow); }
+#robot-list li.lvl-low .arc { stroke: var(--red); }
+#robot-list li.g-inactive .arc { stroke: var(--line-strong); }
 
 /* спит: приглушён, выключен: бледный и с полой точкой */
 #robot-list li.sleep { background: var(--soft); opacity: .65; }
@@ -868,6 +1192,23 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
   0%, 55% { border-color: var(--accent); box-shadow: 0 0 0 4px var(--ring); }
   100% { box-shadow: 0 0 0 4px transparent; }
 }
+
+/* заряд на карточке робота */
+#list p.state { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.bat {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 8px 1px 6px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.bat::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.bat-full { background: var(--green-soft); color: var(--green); }
+.bat-mid { background: var(--yellow-soft); color: var(--yellow); }
+.bat-low { background: var(--red-soft); color: var(--red); }
 
 /* кнопки сна, отключения, перезагрузки */
 .robot-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 10px; }
@@ -904,6 +1245,8 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
   transition: opacity var(--fast), visibility var(--fast);
 }
 .now-button.show { opacity: 1; visibility: visible; }
+/* скрытая кнопка не занимает место в шапке */
+.now-button:not(.show) { display: none; }
 
 /* ---------- полоса дня ---------- */
 
@@ -944,10 +1287,19 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
   transition: opacity var(--fast), transform var(--fast);
 }
 .tl-tip.show { opacity: 1; transform: translateX(-50%); }
-.tl-track { display: flex; height: 22px; border-radius: 11px; overflow: hidden; }
-.tl-track div { flex-basis: 0; }
-.working   { background: var(--tone-1); }
-.returning { background: var(--tone-2); }
+/* серая полоса сплошная, а зелёный и жёлтый куски лежат на ней со своими скруглениями */
+/* isolation: слои кусков (кто под кем) считаются только внутри полосы,
+   поэтому маркер робота и подсказка со временем всегда остаются сверху */
+.tl-track { display: flex; height: 22px; border-radius: 11px; overflow: hidden; background: var(--tone-3); isolation: isolate; }
+.tl-track div { flex-basis: 0; border-radius: 11px; }
+.tl-track .station { background: transparent; }
+/* цветной кусок сразу после другого цветного (жёлтый после зелёного) выходит из-под него:
+   заезжает под скруглённый край предыдущего, а тот остаётся круглым и лежит сверху */
+.tl-track div { position: relative; z-index: 1; }
+/* левый край у него прямой: под изгибом предыдущего куска не должно просвечивать серое */
+.tl-track .join-left { z-index: 0; margin-left: -11px; padding-left: 11px; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.working   { background: var(--green-mute); }
+.returning { background: var(--yellow-mute); }
 .station   { background: var(--tone-3); }
 .tl-marker {
   position: absolute;
@@ -964,34 +1316,37 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
   transition: left .35s cubic-bezier(.22, 1, .36, 1);
 }
 /* работают */
-.tl-marker.working   { background: var(--surface); border-color: var(--text); color: var(--text); }
+.tl-marker.working   { background: var(--surface); border-color: var(--green-mute); color: var(--text); }
 /* едут на станцию */
-.tl-marker.returning { background: var(--accent-soft); border-color: var(--tone-2); color: var(--tone-1); }
+.tl-marker.returning { background: var(--surface); border-color: var(--yellow-mute); color: var(--text); }
 /* не работают */
 .tl-marker.station   { background: var(--soft); border-color: var(--line-strong); color: var(--muted); }
 .tl-marker .icon { width: 23px; height: 23px; margin: 0; }
 
+/* сон: две точки и две толстые Z, вторая выше и больше первой */
 .zzz {
   position: absolute;
-  left: 28px;
-  bottom: 28px;
-  display: flex;
-  align-items: flex-end;
-  gap: 1px;
+  left: 30px;
+  bottom: 25px;
+  width: 26px;
+  height: 19.500px;
   color: var(--muted);
-  font-weight: 700;
-  line-height: 1;
+  fill: currentColor;
+  stroke: currentColor;
   opacity: 0;
-  transition: opacity .3s ease;
+  pointer-events: none;
 }
-.station .zzz { opacity: 1; }
-.zzz i { animation: zzz 2.4s ease-in-out infinite; }
-.zzz i:nth-child(1) { font-size: 9px; }
-.zzz i:nth-child(2) { font-size: 11px; animation-delay: .3s; }
-.zzz i:nth-child(3) { font-size: 13px; animation-delay: .6s; }
-@keyframes zzz {
-  0%, 100% { opacity: .25; translate: 0 1px; }
-  50% { opacity: 1; translate: 0 -4px; }
+.zzz path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.zzz circle { stroke: none; }
+/* роботы спят: знак медленно «дышит», светлеет и чуть растёт */
+.station .zzz {
+  opacity: 1;
+  transform-origin: left bottom;
+  animation: zzz-breathe 3.2s ease-in-out infinite;
+}
+@keyframes zzz-breathe {
+  0%, 100% { opacity: .45; transform: scale(.92); }
+  50% { opacity: 1; transform: scale(1.06); }
 }
 
 .tl-hours {
@@ -1058,6 +1413,7 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
   transition: background var(--fast), color var(--fast);
 }
 .chips label span:hover { background: var(--accent-soft); }
+.modal .chips label span:has(.pa) { display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; }
 .modal .chips input:checked + span { background: var(--accent-soft); font-weight: 600; }
 .chips input:focus-visible + span { outline: 2px solid var(--accent); }
 .error { margin: 12px 0 0; color: var(--text); font-size: 13px; }
@@ -1074,7 +1430,25 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
 }
 
 @media (max-width: 1100px) {
-  aside { width: 200px; }
+  .side { width: 200px; }
+  .right { width: 280px; }
+}
+
+/* Средний экран: правой панели места нет, она уходит под контейнер,
+   задачи и заметки встают рядом. Страница прокручивается целиком. */
+@media (max-width: 960px) and (min-width: 701px) {
+  .app { display: grid; grid-template-columns: 200px 1fr; height: auto; min-height: 100vh; }
+  .side { grid-row: 1 / span 2; position: sticky; top: 0; height: 100vh; }
+  main { margin: 14px 14px 0 0; }
+  .content { overflow: visible; }
+  .right {
+    width: auto;
+    padding: 14px 14px 14px 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    align-items: start;
+    overflow: visible;
+  }
 }
 
 /* ---------- адаптив ---------- */
@@ -1082,12 +1456,19 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
 @media (max-width: 700px) {
   .app { flex-direction: column; height: auto; min-height: 100vh; padding-top: 52px; padding-bottom: 76px; }
   main { margin: 14px; }
+  .right { width: auto; padding: 0 14px 14px; overflow: visible; }
   /* на телефоне шапка в одну строку: поиск и справа кнопки; кнопка «Сейчас» без места, пока скрыта */
   header { grid-template-columns: 1fr auto; gap: 10px; padding: 0 8px 0 10px; }
+  .header-left { display: none; }
   .search { grid-column: 1; }
   .header-right { grid-column: 2; gap: 6px; }
   .now-button:not(.show) { display: none; }
   .content { overflow: visible; padding: 20px 16px; }
+
+  /* дата уходит под заголовок, календарь открывается влево-вправо от неё */
+  .page-head { flex-direction: column; gap: 8px; }
+  .date-button { margin: 0 0 0 -12px; font-size: 16px; }
+  .date-wrap .popup { left: 0; right: auto; }
 
   #task-form:not([hidden]) { flex-direction: column; }
   #task-form input { flex: none; }
@@ -1135,6 +1516,12 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
   }
   nav button { flex: 1; min-width: 0; }
   nav button .icon { margin: 0; }
+  .profile-wrap { margin: 0; align-self: center; }
+  .profile-button { width: auto; padding: 4px; border-radius: 50%; }
+  .profile-button .pa { margin: 0; }
+  .profile-text, .profile-button::after { display: none; }
+  .up .popup { left: auto; right: 0; width: 220px; }
+  .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition-duration: 0s !important; animation: none !important; }

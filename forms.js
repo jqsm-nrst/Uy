@@ -39,6 +39,8 @@ function openForm(title, fields, onSave) {
         radio.checked = option.value === field.value
         const text = document.createElement('span')
         text.textContent = option.label
+        // у варианта может быть картинка (аватарка), её ставим перед подписью
+        if (option.html) text.insertAdjacentHTML('afterbegin', option.html)
         chip.append(radio, text)
         chips.append(chip)
       }
@@ -117,7 +119,18 @@ function editTask(task) {
 
 try {
   const saved = JSON.parse(localStorage.getItem('family'))
-  if (Array.isArray(saved)) family.splice(0, family.length, ...saved)
+  if (Array.isArray(saved)) {
+    // один раз возвращаем стартовых членов семьи, которых нет в сохранённом списке.
+    // Потом удалять людей можно как обычно: они больше не вернутся
+    if (localStorage.getItem('familyRestored') !== '1') {
+      for (const person of family) {
+        if (!saved.some(p => p.name === person.name)) saved.push(person)
+      }
+      localStorage.setItem('family', JSON.stringify(saved))
+      localStorage.setItem('familyRestored', '1')
+    }
+    family.splice(0, family.length, ...saved)
+  }
 } catch {}
 
 function saveFamily() {
@@ -131,6 +144,12 @@ function editPerson(person) {
     { name: 'name', label: 'Имя', value: person?.name },
     { name: 'leave', label: 'Во сколько уходит', type: 'time', value: person?.leave || '09:00' },
     { name: 'back', label: 'Во сколько приходит', type: 'time', value: person?.back || '18:00' },
+    {
+      name: 'avatar',
+      label: 'Иконка',
+      value: person ? avatarOf(person) : 'boy',
+      options: Object.entries(avatarKinds).map(([value, kind]) => ({ label: kind.label, value, html: personAvatar({ avatar: value }, 'small') })),
+    },
   ], values => {
     if (!values.name) return 'Напиши имя'
     if (nameTaken(values.name, person)) return 'Такое имя уже есть'
@@ -138,6 +157,7 @@ function editPerson(person) {
     if (values.leave >= values.back) return 'Уйти надо раньше, чем прийти'
     if (person) {
       renameInTasks(person.name, values.name)
+      if (me === person.name) me = values.name
       Object.assign(person, values)
     } else {
       family.push(values)

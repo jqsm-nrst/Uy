@@ -6,7 +6,12 @@ timeline.innerHTML = `
   <div class="tl-head"><span>День роботов</span><span class="tl-note"></span></div>
   <div class="tl-bar">
     <div class="tl-track"></div>
-    <div class="tl-marker">${icon('robot')}<span class="zzz"><i>z</i><i>z</i><i>z</i></span></div>
+    <div class="tl-marker">${icon('robot')}<svg class="zzz" viewBox="0 7 28 21" aria-hidden="true">
+      <circle cx="2.5" cy="25" r="1.6"/>
+      <circle cx="6.5" cy="22" r="1.9"/>
+      <path d="M10.5 15.8l4-.7-3.6 4.9 4.4-.7" stroke-width="2.6"/>
+      <path d="M18.5 10.6l5.6-1-5 6.9 6-1" stroke-width="3"/>
+    </svg></div>
     <div class="tl-tip"></div>
   </div>
   <div class="tl-hours"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
@@ -16,7 +21,7 @@ timeline.innerHTML = `
     <span><i class="station"></i>кто-то дома</span>
   </div>
 `
-$('.page-title').after(timeline)
+$('.page-head').after(timeline)
 
 // Полосу можно кликнуть или тянуть маркер. Над курсором всплывает время,
 // а у отметок ещё и кто уходит или приходит.
@@ -96,8 +101,14 @@ function showTimeline() {
     else parts.push({ id, size: 1 })
   }
 
+  // цветной кусок сразу после другого цветного (жёлтый после зелёного) помечаем join-left:
+  // CSS подсовывает его под скруглённый край предыдущего
+  const colored = part => part && part.id !== 'station'
   timeline.querySelector('.tl-track').innerHTML = parts
-    .map(part => `<div class="${part.id}" style="flex-grow: ${part.size}"></div>`)
+    .map((part, i) => {
+      const join = colored(parts[i - 1]) && colored(part) ? 'join-left' : ''
+      return `<div class="${part.id} ${join}" style="flex-grow: ${part.size}"></div>`
+    })
     .join('')
   // отметки: во сколько кто уходит и приходит
   tlEvents = family.flatMap(person => [
@@ -117,15 +128,21 @@ const nowButton = document.createElement('button')
 nowButton.type = 'button'
 nowButton.className = 'now-button'
 nowButton.textContent = 'Сейчас'
+// «Сейчас» возвращает и время, и сегодняшний день
 nowButton.addEventListener('click', () => {
   live = true
   now = clockNow()
+  if (selectedDate !== toDate(new Date())) pickDate(toDate(new Date()))
   render()
 })
 clock.before(nowButton)
 
 setInterval(() => {
   if (live && now !== clockNow()) {
+    // настоящие часы перешли через полночь: если смотрели «сегодня», переходим на новый день
+    const yesterday = new Date()
+    yesterday.setDate(yesterday.getDate() - 1)
+    if (clockNow() < now && selectedDate === toDate(yesterday)) shiftDay(1)
     now = clockNow()
     render()
   }
@@ -142,21 +159,25 @@ function render() {
   banner.innerHTML = icon(mode.id)
   banner.append(mode.info)
   title.textContent = pages[page]
-  $('#subtitle').textContent = descriptions[page]
+  showProfile()
+  // на Обзоре здороваемся с тем, кто сейчас за экраном
+  $('#subtitle').textContent = (page === 'home' && me ? 'Привет, ' + me + '! ' : '') + descriptions[page]
   form.hidden = page !== 'tasks'
-  $('#date-row').hidden = page === 'robots'
+  // дата справа от заголовка; на вкладке «Роботы» день не важен
+  $('.date-wrap').hidden = page === 'robots'
   $('#date-text').textContent = longDate(selectedDate)
-  $('#notes').hidden = page !== 'home'
   $('#robots-box').hidden = page !== 'home'
   list.innerHTML = ''
   showRobotList()
+  showSideTasks()
+  showHomeBox()
+  showWeather()
   if (getNotices().map(notice => notice.title).join('|') !== noticeSig) showNotices()
 
   for (const button of nav.children) {
     button.classList.toggle('active', button.dataset.page === page)
   }
 
-  if (page === 'home') showHome()
   if (page === 'robots') showRobots()
   if (page === 'family') showFamily(family)
   if (page === 'tasks') {

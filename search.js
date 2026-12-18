@@ -40,7 +40,7 @@ function searchAll(query) {
     }))],
     ['Роботы', robots.filter(robot => has(robot.name, t(robot.job), t(robot.room))).map(robot => ({
       title: robot.name,
-      sub: t(robot.job) + ' · ' + t(robot.room),
+      sub: robotDoing(robot),
       open: () => openRobot(robot),
     }))],
     ['Семья', family.filter(person => has(person.name)).map(person => ({
@@ -232,8 +232,8 @@ function openTask(task) {
   flash($(`#list [data-key="${keyOf(task)}"]`))
 }
 
+// заметки всегда в правой панели, вкладку менять не нужно
 function openNote(note) {
-  setPage('home')
   flash($(`#note-list [data-key="${keyOf(note)}"]`))
 }
 

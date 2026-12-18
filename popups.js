@@ -48,10 +48,16 @@ function fillWho() {
       button.type = 'button'
       button.classList.toggle('selected', item.name === who)
 
-      const avatar = document.createElement('span')
-      avatar.className = 'avatar'
-      avatar.textContent = item.name[0]
-      button.append(avatar, item.name)
+      // у людей своя аватарка, у роботов первая буква имени
+      if (family.includes(item)) {
+        button.innerHTML = personAvatar(item)
+      } else {
+        const avatar = document.createElement('span')
+        avatar.className = 'avatar'
+        avatar.textContent = item.name[0]
+        button.append(avatar)
+      }
+      button.append(item.name)
 
       button.addEventListener('click', () => {
         who = item.name
@@ -104,6 +110,14 @@ function showCalendar() {
     button.addEventListener('click', () => pickDate(value))
     box.append(button)
   }
+}
+
+// сдвинуть выбранный день на n дней (часы перешли через полночь)
+function shiftDay(n) {
+  const date = parseDate(selectedDate)
+  selectedDate = toDate(new Date(date.getFullYear(), date.getMonth(), date.getDate() + n))
+  shownMonth = parseDate(selectedDate)
+  showCalendar()
 }
 
 function pickDate(value) {

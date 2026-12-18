@@ -23,10 +23,41 @@
         </svg>
       </div>
       <nav id="nav"></nav>
+
+      <!-- кто сейчас пользуется сайтом -->
+      <div class="popup-wrap up profile-wrap">
+        <button type="button" id="profile-button" class="profile-button" data-popup="profile-popup" aria-label="Сменить профиль">
+          <span id="profile-avatar"></span>
+          <span class="profile-text">
+            <b id="profile-name"></b>
+            <small>Сейчас за экраном</small>
+          </span>
+        </button>
+        <div id="profile-popup" class="popup profile">
+          <h3>Кто за экраном?</h3>
+          <div id="profile-list"></div>
+        </div>
+      </div>
     </aside>
 
     <main>
       <header>
+        <!-- слева: город (по нажатию выбор города и района) и погода -->
+        <div class="header-left">
+          <div class="popup-wrap place-wrap">
+            <button type="button" id="place-button" class="place-button" data-popup="place-popup" aria-label="Выбрать город">
+              <svg id="place-icon"></svg>
+              <b id="place-city"></b>
+              <span id="place-district"></span>
+            </button>
+            <div id="place-popup" class="popup place-popup">
+              <input id="place-search" type="search" placeholder="Найти город" autocomplete="off" aria-label="Найти город">
+              <div id="place-list"></div>
+            </div>
+          </div>
+          <div id="weather" class="weather" hidden></div>
+        </div>
+
         <div id="search" class="search">
           <div class="search-box">
             <label class="search-field">
@@ -73,14 +104,14 @@
       </header>
 
       <div class="content">
-        <div class="page-title">
-          <h1 id="title"></h1>
-          <p id="subtitle" class="subtitle"></p>
-        </div>
-
-        <div id="date-row" class="date-row">
-          <div class="popup-wrap left">
-            <button type="button" class="date-button" data-popup="calendar">
+        <!-- заголовок слева, справа на той же линии дата: по нажатию открывается календарь -->
+        <div class="page-head">
+          <div class="page-title">
+            <h1 id="title"></h1>
+            <p id="subtitle" class="subtitle"></p>
+          </div>
+          <div class="popup-wrap date-wrap">
+            <button type="button" id="date-button" class="date-button" data-popup="calendar" aria-label="Выбрать день">
               <span id="date-text"></span>
               <svg class="icon" data-icon="calendar" viewBox="0 0 24 24"></svg>
             </button>
@@ -97,6 +128,13 @@
           </div>
         </div>
 
+        <!-- сводка по роботам: на Обзоре сразу под полосой дня (полосу вставляет timeline.js) -->
+        <section id="robots-box">
+          <h2><svg class="icon" data-icon="robots" viewBox="0 0 24 24"></svg>Сводка</h2>
+          <div id="robot-summary" class="summary"></div>
+          <ul id="robot-list"></ul>
+        </section>
+
         <div id="banner"></div>
 
         <form id="task-form" hidden>
@@ -112,22 +150,38 @@
 
         <ul id="list"></ul>
 
-        <section id="notes">
-          <h2><svg class="icon" data-icon="notes" viewBox="0 0 24 24"></svg>Заметки</h2>
-          <form id="note-form">
-            <input id="note-input" placeholder="Купить хлеб..." required>
-            <button class="primary" aria-label="Добавить заметку">+</button>
-          </form>
-          <ul id="note-list"></ul>
-        </section>
-
-        <section id="robots-box">
-          <h2><svg class="icon" data-icon="robots" viewBox="0 0 24 24"></svg>Сводка по роботам</h2>
-          <div id="robot-summary" class="summary"></div>
-          <ul id="robot-list"></ul>
-        </section>
       </div>
     </main>
+
+    <!-- справа: задачи на выбранный день и заметки -->
+    <aside class="right">
+      <section id="side-tasks" class="side-box">
+        <h2>
+          <svg class="icon" data-icon="tasks" viewBox="0 0 24 24"></svg>Задачи
+          <span id="side-count" class="count"></span>
+        </h2>
+        <p id="side-day" class="side-day"></p>
+        <ul id="side-task-list"></ul>
+        <button type="button" id="side-all" class="side-link">Все задачи →</button>
+      </section>
+
+      <section id="notes" class="side-box">
+        <h2><svg class="icon" data-icon="notes" viewBox="0 0 24 24"></svg>Заметки</h2>
+        <form id="note-form">
+          <input id="note-input" placeholder="Купить хлеб..." required>
+          <button class="primary" aria-label="Добавить заметку">+</button>
+        </form>
+        <ul id="note-list"></ul>
+      </section>
+
+      <section id="home-box" class="side-box">
+        <h2>
+          <svg class="icon" data-icon="family" viewBox="0 0 24 24"></svg>Кто сейчас дома
+          <span id="home-count" class="count"></span>
+        </h2>
+        <ul id="home-list"></ul>
+      </section>
+    </aside>
   </div>
 
   <script src="data.js"></script>
@@ -136,9 +190,12 @@
   <script src="motion.js"></script>
   <script src="cards.js"></script>
   <script src="notes.js"></script>
+  <script src="sidebar.js"></script>
   <script src="forms.js"></script>
+  <script src="people.js"></script>
   <script src="timeline.js"></script>
   <script src="popups.js"></script>
+  <script src="weather.js"></script>
   <script src="main.js"></script>
   <script src="appearance.js"></script>
   <script src="search.js"></script>

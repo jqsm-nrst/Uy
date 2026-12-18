@@ -7,7 +7,6 @@ const form = $('#task-form')
 const clock = $('#clock')
 let now = clockNow()
 let live = true // true = показываем настоящее время
-const startMinute = now // с этой минуты считаем, как меняется заряд
 
 function clockNow() {
   const date = new Date()

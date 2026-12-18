@@ -34,7 +34,7 @@ function freeRobot(robot) {
   robot.stuckUnder = null
   robot.status = robot.battery > 0 ? 'cleaning' : 'docked' // разряженного несут на станцию
   robot.base = robot.battery // заряд дальше считаем от этого момента
-  robot.baseMinute = now
+  robot.baseMinute = absMinute()
 }
 
 // застрял и заряд кончился
@@ -116,8 +116,12 @@ function showRobots() {
     `)
     li.dataset.robot = robot.name
     li.querySelector('.name').textContent = robot.name
-    li.querySelector('.job').textContent = t(robot.job) + ' · ' + t(robot.room)
-    li.querySelector('.state').textContent = robotStatus(robot, mode) + ' · ' + robot.battery + '%'
+    li.querySelector('.job').textContent = robotDoing(robot)
+    li.querySelector('.state').textContent = robotStatus(robot, mode)
+    const bat = document.createElement('span')
+    bat.className = 'bat ' + batteryLevel(robot.battery)
+    bat.textContent = robot.battery + '%'
+    li.querySelector('.state').append(bat)
     addRobotButtons(li, robot)
   }
 }
@@ -130,31 +134,17 @@ function showText(className, text) {
   list.append(li)
 }
 
-function showHome() {
-  const todo = tasks.filter(task => task.date === selectedDate && !task.done)
-  const atHome = family.filter(person => isHome(person, now))
-
-  const day = selectedDate === toDate(new Date()) ? 'сегодня' : shortDate(selectedDate)
-  showText('heading', 'Задачи на ' + day + ' · ' + todo.length)
-  if (todo.length > 0) showTasks(todo)
-  else showText('empty', 'Задач нет, можно отдыхать')
-
-  showText('heading', 'Кто сейчас дома · ' + atHome.length)
-  if (atHome.length > 0) showFamily(atHome)
-  else showText('empty', 'Дома никого')
-}
-
 function showFamily(people) {
   const day = selectedDate === toDate(new Date()) ? 'сегодня' : shortDate(selectedDate)
 
   people.forEach(person => {
     const home = isHome(person, now)
     const li = card(`
-      <b>${icon('person')}<span></span></b>
+      <b>${personAvatar(person)}<span class="name"></span></b>
       <p>Уходит в ${person.leave}, приходит в ${person.back}</p>
       <p class="presence${home ? ' home' : ''}">${home ? 'Сейчас дома' : 'Сейчас не дома'}</p>
     `)
-    li.querySelector('b span').textContent = person.name
+    li.querySelector('.name').textContent = person.name
     li.dataset.key = keyOf(person)
     if (page !== 'family') return
 
@@ -289,20 +279,39 @@ function batteryRate(robot, mode) {
   return -0.12
 }
 
+// Время для заряда считаем сплошным: день из календаря + минуты на часах.
+// Раньше брались только минуты, и после полуночи 00:30 оказывалось «раньше» 19:00,
+// заряд считался назад и убывал, хотя роботы стояли на станции
+const startDay = toDate(new Date())
+
+function absMinute() {
+  const days = Math.round((parseDate(selectedDate) - parseDate(startDay)) / 86400000)
+  return days * 1440 + now
+}
+
+function modeAt(modes, minute) {
+  return modes[((minute % 1440) + 1440) % 1440]
+}
+
 function updateBatteries() {
   const modes = modesOfDay()
   for (const robot of robots) {
     robot.base ??= robot.battery
-    robot.baseMinute ??= startMinute
+    // заряд из API считаем зарядом на 00:00 сегодняшнего дня и дальше идём только вперёд.
+    // Раньше точкой отсчёта была минута открытия страницы, и утро того же дня считалось
+    // назад от вечера: заряд упирался в 0 и ночью на станции не рос
+    robot.baseMinute ??= 0
     const from = robot.baseMinute
+    // дальше двух суток не считаем: к тому времени заряд давно упрётся в 0 или 100
+    const to = Math.max(from - 2880, Math.min(from + 2880, absMinute()))
     let level = robot.base
-    if (now >= from) {
-      for (let minute = from; minute < now; minute++) {
-        level = Math.min(100, Math.max(0, level + batteryRate(robot, modes[minute])))
+    if (to >= from) {
+      for (let minute = from; minute < to; minute++) {
+        level = Math.min(100, Math.max(0, level + batteryRate(robot, modeAt(modes, minute))))
       }
     } else {
-      for (let minute = from - 1; minute >= now; minute--) {
-        level = Math.min(100, Math.max(0, level - batteryRate(robot, modes[minute])))
+      for (let minute = from - 1; minute >= to; minute--) {
+        level = Math.min(100, Math.max(0, level - batteryRate(robot, modeAt(modes, minute))))
       }
     }
     robot.battery = Math.round(level)
@@ -332,6 +341,15 @@ const groupNames = {
   inactive: 'Отключены',
 }
 
+// чем робот занят: работу (пылесосит, стирает...) показываем, только пока он работает.
+// На станции, в дороге или выключенный он ничего не делает
+function robotDoing(robot) {
+  const group = robotGroup(robot, getMode(now))
+  if (group === 'working') return t(robot.job) + ' · ' + t(robot.room)
+  if (group === 'help') return t(robot.room)
+  return groupNames[group]
+}
+
 // подпись под именем: что сейчас с роботом
 function robotNote(robot, group) {
   if (restarting.has(robot)) return 'перезагружается'
@@ -346,6 +364,13 @@ function robotNote(robot, group) {
 
 const ringLength = 2 * Math.PI * 15
 
+// уровень заряда для цвета: полный зелёный, средний жёлтый, мало красный
+function batteryLevel(battery) {
+  if (battery >= 60) return 'bat-full'
+  if (battery >= 25) return 'bat-mid'
+  return 'bat-low'
+}
+
 function showRobotList() {
   const robotList = $('#robot-list')
   const mode = getMode(now)
@@ -353,16 +378,18 @@ function showRobotList() {
   // сводка из трёх чисел
   const groups = { help: [], working: [], returning: [], station: [], inactive: [] }
   for (const robot of robots) groups[robotGroup(robot, mode)].push(robot)
+  const low = robots.filter(r => r.battery < 25).length
   const stats = [
-    [groups.working.length, 'работают'],
-    [groups.station.length + groups.returning.length, 'на станции'],
-    [robots.filter(r => r.battery < 25).length, 'мало заряда'],
+    [groups.working.length, 'работают', groups.working.length ? 'good' : ''],
+    [groups.station.length + groups.returning.length, 'на станции', ''],
+    [low, 'мало заряда', low ? 'bad' : 'good'],
+    [groups.help.length, 'нужна помощь', groups.help.length ? 'bad' : 'good'],
   ]
   const summary = $('#robot-summary')
   summary.innerHTML = ''
-  for (const [value, label] of stats) {
+  for (const [value, label, tone] of stats) {
     const box = document.createElement('div')
-    box.className = 'stat'
+    box.className = ('stat ' + tone).trim()
     box.innerHTML = '<b></b><span></span>'
     box.querySelector('b').textContent = value
     box.querySelector('span').textContent = label
@@ -382,7 +409,7 @@ function showRobotList() {
     for (const robot of groups[group]) {
       const problem = robot.stuckUnder || robot.battery < 25
       const li = document.createElement('li')
-      li.className = ['rob', 'g-' + group, robotStates[robot.name] || '', robot.battery < 25 ? 'low' : ''].join(' ').replace(/\s+/g, ' ').trim()
+      li.className = ['rob', 'g-' + group, robotStates[robot.name] || '', robot.battery < 25 ? 'low' : '', batteryLevel(robot.battery).replace('bat', 'lvl')].join(' ').replace(/\s+/g, ' ').trim()
       li.innerHTML = `
         <div class="ring">
           <svg viewBox="0 0 36 36" aria-hidden="true">
