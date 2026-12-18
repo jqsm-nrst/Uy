@@ -145,15 +145,21 @@ function showHome() {
 }
 
 function showFamily(people) {
+  const day = selectedDate === toDate(new Date()) ? 'сегодня' : shortDate(selectedDate)
+
   people.forEach(person => {
+    const home = isHome(person, now)
     const li = card(`
       <b>${icon('person')}<span></span></b>
       <p>Уходит в ${person.leave}, приходит в ${person.back}</p>
-      <p>${isHome(person, now) ? 'Сейчас дома' : 'Сейчас не дома'}</p>
+      <p class="presence${home ? ' home' : ''}">${home ? 'Сейчас дома' : 'Сейчас не дома'}</p>
     `)
     li.querySelector('b span').textContent = person.name
     li.dataset.key = keyOf(person)
     if (page !== 'family') return
+
+    // на вкладке «Семья» над статусом показываем, какие у человека дела на выбранный день
+    li.querySelector('.presence').before(personTasks(person, day))
 
     const actions = document.createElement('div')
     actions.className = 'actions'
@@ -176,6 +182,37 @@ function showFamily(people) {
     li.querySelector('button').addEventListener('click', () => editPerson())
     list.append(li)
   }
+}
+
+// список дел человека: галочкой можно сразу отметить, что сделано
+function personTasks(person, day) {
+  const own = tasks.filter(task => task.date === selectedDate && task.who === person.name)
+  const left = own.filter(task => !task.done).length
+
+  const box = document.createElement('div')
+  box.className = 'person-tasks'
+  box.innerHTML = '<small></small><ul></ul>'
+  box.querySelector('small').textContent = own.length === 0
+    ? 'Дел на ' + day + ' нет'
+    : 'Дела на ' + day + ' · ' + (left === 0 ? 'всё готово' : 'осталось ' + left + ' из ' + own.length)
+
+  for (const task of own) {
+    const item = document.createElement('li')
+    item.classList.toggle('checked', task.done)
+    item.innerHTML = '<label><input type="checkbox"><span></span></label>'
+    item.querySelector('span').textContent = task.text
+    const checkbox = item.querySelector('input')
+    checkbox.checked = task.done
+    checkbox.addEventListener('change', () => {
+      task.done = checkbox.checked
+      saveTasks()
+      render()
+    })
+    box.querySelector('ul').append(item)
+  }
+
+  if (own.length === 0) box.querySelector('ul').remove()
+  return box
 }
 
 function showTasks(items) {
@@ -274,16 +311,11 @@ function updateBatteries() {
 
 // страница «Роботы», карточка нужного робота прокручивается в центр и мигает
 function openRobot(robot) {
-  if (typeof setRobots === 'function') setRobots(false)
   setPage('robots')
-  const target = [...document.querySelectorAll("#list [data-robot]")].find(el => el.dataset.robot === robot.name)
-  if (!target) return
-  target.scrollIntoView({ block: 'center', behavior: 'smooth' })
-  target.classList.add('flash')
-  setTimeout(() => target.classList.remove('flash'), 1600)
+  flash([...document.querySelectorAll('#list [data-robot]')].find(el => el.dataset.robot === robot.name))
 }
 
-// к какой группе в правой панели относится робот
+// к какой группе в сводке относится робот
 function robotGroup(robot, mode) {
   if (restarting.has(robot) || robotStates[robot.name]) return 'inactive'
   if (robot.stuckUnder) return 'help'
@@ -316,8 +348,6 @@ const ringLength = 2 * Math.PI * 15
 
 function showRobotList() {
   const robotList = $('#robot-list')
-  const panel = $('.right')
-  const scrolls = [robotList.scrollTop, panel.scrollTop]
   const mode = getMode(now)
 
   // сводка из трёх чисел
@@ -385,7 +415,4 @@ function showRobotList() {
       robotList.append(li)
     }
   }
-
-  robotList.scrollTop = scrolls[0]
-  panel.scrollTop = scrolls[1]
 }

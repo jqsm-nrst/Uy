@@ -23,42 +23,26 @@
         </svg>
       </div>
       <nav id="nav"></nav>
-
-      <div class="popup-wrap up settings-wrap">
-        <button type="button" class="settings-button" data-popup="theme-popup">
-          <svg class="icon" data-icon="palette" viewBox="0 0 24 24"></svg>Оформление
-        </button>
-        <div id="theme-popup" class="popup theme">
-          <h3>Оформление</h3>
-          <div class="theme-block">
-            <span class="cap">Тема</span>
-            <div class="segment" id="theme-mode">
-              <button type="button" data-theme="light">Светлая</button>
-              <button type="button" data-theme="dark">Тёмная</button>
-            </div>
-          </div>
-          <div class="theme-block">
-            <span class="cap">Цвет</span>
-            <div class="swatches" id="swatches"></div>
-          </div>
-          <div class="theme-block">
-            <label class="cap" for="hue-range">Оттенок</label>
-            <input type="range" id="hue-range" class="range" min="0" max="360" step="1">
-          </div>
-          <div class="theme-block">
-            <label class="cap" for="sat-range">Насыщенность</label>
-            <input type="range" id="sat-range" class="range" min="0" max="100" step="1">
-          </div>
-          <button type="button" id="theme-reset" class="reset-button">Серый по умолчанию</button>
-        </div>
-      </div>
     </aside>
 
     <main>
       <header>
-        <h1 id="title"></h1>
+        <div id="search" class="search">
+          <div class="search-box">
+            <label class="search-field">
+              <svg class="icon" data-icon="search" viewBox="0 0 24 24"></svg>
+              <span class="search-input">
+                <span class="search-ghost" aria-hidden="true"><span></span><span></span></span>
+                <input id="search-input" type="search" placeholder="Поиск" autocomplete="off" spellcheck="false" aria-label="Поиск по задачам, заметкам, роботам и семье">
+              </span>
+            </label>
+            <div class="search-drop">
+              <div id="search-results" class="search-results" role="listbox"></div>
+            </div>
+          </div>
+        </div>
+
         <div class="header-right">
-          <button type="button" class="robots-toggle" aria-label="Роботы" aria-expanded="false"></button>
           <div id="clock" class="clock">
             <div class="unit">
               <button type="button" data-step="60" aria-label="Час вперёд"></button>
@@ -73,8 +57,10 @@
             </div>
           </div>
 
+          <button type="button" id="theme-toggle" class="round-button theme-toggle"></button>
+
           <div class="popup-wrap">
-            <button type="button" id="bell" class="bell" data-popup="notice-popup" aria-label="Уведомления">
+            <button type="button" id="bell" class="round-button bell" data-popup="notice-popup" aria-label="Уведомления">
               <svg class="icon" data-icon="bell" viewBox="0 0 24 24"></svg>
               <span id="badge" class="badge"></span>
             </button>
@@ -86,55 +72,62 @@
         </div>
       </header>
 
-      <div id="date-row" class="date-row">
-        <div class="popup-wrap left">
-          <button type="button" class="date-button" data-popup="calendar">
-            <span id="date-text"></span>
-            <svg class="icon" data-icon="calendar" viewBox="0 0 24 24"></svg>
-          </button>
-          <div id="calendar" class="popup calendar">
-            <div class="cal-head">
-              <button type="button" data-month="-1" aria-label="Прошлый месяц">‹</button>
-              <b id="cal-title"></b>
-              <button type="button" data-month="1" aria-label="Следующий месяц">›</button>
+      <div class="content">
+        <div class="page-title">
+          <h1 id="title"></h1>
+          <p id="subtitle" class="subtitle"></p>
+        </div>
+
+        <div id="date-row" class="date-row">
+          <div class="popup-wrap left">
+            <button type="button" class="date-button" data-popup="calendar">
+              <span id="date-text"></span>
+              <svg class="icon" data-icon="calendar" viewBox="0 0 24 24"></svg>
+            </button>
+            <div id="calendar" class="popup calendar">
+              <div class="cal-head">
+                <button type="button" data-month="-1" aria-label="Прошлый месяц">‹</button>
+                <b id="cal-title"></b>
+                <button type="button" data-month="1" aria-label="Следующий месяц">›</button>
+              </div>
+              <div class="week"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+              <div id="cal-days" class="days"></div>
+              <button type="button" id="today" class="today-button">Сегодня</button>
             </div>
-            <div class="week"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
-            <div id="cal-days" class="days"></div>
-            <button type="button" id="today" class="today-button">Сегодня</button>
           </div>
         </div>
-      </div>
 
-      <div id="banner"></div>
+        <div id="banner"></div>
 
-      <form id="task-form" hidden>
-        <input id="task-input" placeholder="Что сделать по дому?" required>
-        <div class="popup-wrap">
-          <button type="button" class="select" data-popup="who-popup">
-            <span id="who-text"></span>
-          </button>
-          <div id="who-popup" class="popup who"></div>
-        </div>
-        <button class="primary">Добавить</button>
-      </form>
-
-      <ul id="list"></ul>
-
-      <section id="notes">
-        <h2><svg class="icon" data-icon="notes" viewBox="0 0 24 24"></svg>Заметки</h2>
-        <form id="note-form">
-          <input id="note-input" placeholder="Купить хлеб..." required>
-          <button class="primary" aria-label="Добавить заметку">+</button>
+        <form id="task-form" hidden>
+          <input id="task-input" placeholder="Что сделать по дому?" required>
+          <div class="popup-wrap">
+            <button type="button" class="select" data-popup="who-popup">
+              <span id="who-text"></span>
+            </button>
+            <div id="who-popup" class="popup who"></div>
+          </div>
+          <button class="primary">Добавить</button>
         </form>
-        <ul id="note-list"></ul>
-      </section>
-    </main>
 
-    <aside class="right">
-      <h2>Сводка</h2>
-      <div id="robot-summary" class="summary"></div>
-      <ul id="robot-list"></ul>
-    </aside>
+        <ul id="list"></ul>
+
+        <section id="notes">
+          <h2><svg class="icon" data-icon="notes" viewBox="0 0 24 24"></svg>Заметки</h2>
+          <form id="note-form">
+            <input id="note-input" placeholder="Купить хлеб..." required>
+            <button class="primary" aria-label="Добавить заметку">+</button>
+          </form>
+          <ul id="note-list"></ul>
+        </section>
+
+        <section id="robots-box">
+          <h2><svg class="icon" data-icon="robots" viewBox="0 0 24 24"></svg>Сводка по роботам</h2>
+          <div id="robot-summary" class="summary"></div>
+          <ul id="robot-list"></ul>
+        </section>
+      </div>
+    </main>
   </div>
 
   <script src="data.js"></script>
@@ -148,6 +141,6 @@
   <script src="popups.js"></script>
   <script src="main.js"></script>
   <script src="appearance.js"></script>
-  <script src="panel.js"></script>
+  <script src="search.js"></script>
 </body>
 </html>

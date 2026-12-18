@@ -34,7 +34,9 @@ const icons = {
   restart: '<path d="M20 12a8 8 0 11-2.500-5.800M20 4v5h-5"/>',
   settings: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
   alert: '<path d="M12 4l9 16H3zM12 10v4M12 17v.01"/>',
-  palette: '<path d="M12 3a9 9 0 100 18c1.500 0 2.200-1 1.800-2.100-.4-1.100.2-2.100 1.500-2.100H17a4 4 0 004-4c0-5-4-9.800-9-9.800z"/><circle cx="7.500" cy="11" r=".6"/><circle cx="10" cy="7" r=".6"/><circle cx="15" cy="7" r=".6"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6L6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/>',
+  moon: '<path d="M20 14.500A8.500 8.500 0 019.500 4 8.500 8.500 0 1020 14.500z"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.200-4.200"/>',
 }
 
 const iconStyle = 'fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"'
@@ -53,6 +55,14 @@ const pages = {
   tasks: 'Задачи',
   robots: 'Роботы',
   family: 'Семья',
+}
+
+// описание под заголовком вкладки
+const descriptions = {
+  home: 'Главное за день: задачи, роботы и то, что требует внимания',
+  tasks: 'Домашние дела на выбранный день и кто за них отвечает',
+  robots: 'Состояние, заряд и работа всех роботов в доме',
+  family: 'Кто чем занят и сколько дел у каждого',
 }
 
 let page = loadPage()

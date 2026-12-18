@@ -1,16 +1,10 @@
 /* =====================================================
-   Цвета: весь интерфейс строится из двух чисел.
-   --h  оттенок (0–360)
-   --s  насыщенность (0–100%), 0 = серый
-   Их задаёт look.js. Всё остальное считается от них,
-   поэтому любой цвет на странице остаётся оттенком выбранного.
+   Цвета: две темы, светлая и тёмная, всё в оттенках серого.
+   У каждого слоя своя яркость (--l-...), в тёмной теме значения другие.
+   Тему задаёт look.js: <html data-theme="dark">.
+   Яркости анимируются, поэтому тема меняется плавно.
    ===================================================== */
 
-@property --h  { syntax: '<number>';     inherits: true; initial-value: 0; }
-@property --s  { syntax: '<percentage>'; inherits: true; initial-value: 0%; }
-@property --al { syntax: '<percentage>'; inherits: true; initial-value: 10%; }
-
-/* яркость каждого слоя; в тёмной теме значения другие */
 @property --l-page    { syntax: '<percentage>'; inherits: true; initial-value: 96%; }
 @property --l-surface { syntax: '<percentage>'; inherits: true; initial-value: 99%; }
 @property --l-soft    { syntax: '<percentage>'; inherits: true; initial-value: 96%; }
@@ -20,6 +14,7 @@
 @property --l-tint    { syntax: '<percentage>'; inherits: true; initial-value: 92%; }
 @property --l-text    { syntax: '<percentage>'; inherits: true; initial-value: 10%; }
 @property --l-muted   { syntax: '<percentage>'; inherits: true; initial-value: 42%; }
+@property --l-accent  { syntax: '<percentage>'; inherits: true; initial-value: 10%; }
 @property --l-fg      { syntax: '<percentage>'; inherits: true; initial-value: 100%; }
 @property --l-t1      { syntax: '<percentage>'; inherits: true; initial-value: 35%; }
 @property --l-t2      { syntax: '<percentage>'; inherits: true; initial-value: 65%; }
@@ -29,52 +24,50 @@
   /* светлая тема */
   --l-page: 96%;  --l-surface: 99%; --l-soft: 96%;  --l-hover: 94%;
   --l-line: 91%;  --l-line2: 80%;   --l-tint: 92%;
-  --l-text: 10%;  --l-muted: 42%;   --l-fg: 100%;
+  --l-text: 10%;  --l-muted: 42%;   --l-accent: 10%; --l-fg: 100%;
   --l-t1: 35%;    --l-t2: 65%;      --l-t3: 90%;
 
-  --t: calc(var(--s) * .3);
+  --page: hsl(0 0% var(--l-page));
+  --surface: hsl(0 0% var(--l-surface));
+  --soft: hsl(0 0% var(--l-soft));
+  --hover: hsl(0 0% var(--l-hover));
+  --line: hsl(0 0% var(--l-line));
+  --line-strong: hsl(0 0% var(--l-line2));
+  --accent-soft: hsl(0 0% var(--l-tint));
+  --text: hsl(0 0% var(--l-text));
+  --muted: hsl(0 0% var(--l-muted));
 
-  --page: hsl(var(--h) var(--t) var(--l-page));
-  --surface: hsl(var(--h) var(--t) var(--l-surface));
-  --soft: hsl(var(--h) var(--t) var(--l-soft));
-  --hover: hsl(var(--h) var(--t) var(--l-hover));
-  --line: hsl(var(--h) var(--t) var(--l-line));
-  --line-strong: hsl(var(--h) var(--t) var(--l-line2));
-  --accent-soft: hsl(var(--h) calc(var(--s) * .5) var(--l-tint));
-  --text: hsl(var(--h) calc(var(--s) * .4) var(--l-text));
-  --muted: hsl(var(--h) calc(var(--s) * .15) var(--l-muted));
-
-  --accent: hsl(var(--h) var(--s) var(--al));
-  --accent-hover: hsl(var(--h) var(--s) calc(var(--al) - 8%));
-  --accent-fg: hsl(var(--h) calc(var(--s) * .3) var(--l-fg));
-  --ring: hsl(var(--h) var(--s) var(--al) / 14%);
+  --accent: hsl(0 0% var(--l-accent));
+  --accent-hover: hsl(0 0% calc(var(--l-accent) - 8%));
+  --accent-fg: hsl(0 0% var(--l-fg));
+  --ring: hsl(0 0% var(--l-accent) / 14%);
 
   /* три тона для полосы дня и батареи */
-  --tone-1: hsl(var(--h) calc(var(--s) * .6) var(--l-t1));
-  --tone-2: hsl(var(--h) calc(var(--s) * .4) var(--l-t2));
-  --tone-3: hsl(var(--h) var(--t) var(--l-t3));
+  --tone-1: hsl(0 0% var(--l-t1));
+  --tone-2: hsl(0 0% var(--l-t2));
+  --tone-3: hsl(0 0% var(--l-t3));
 
   --fast: .25s ease;
-  --tt: .45s;   /* скорость смены цвета */
+  --tt: .18s;   /* скорость смены темы */
 
-  /* смена цвета и темы идёт плавно: анимируются сами числа */
   transition:
-    --h var(--tt) ease, --s var(--tt) ease, --al var(--tt) ease,
     --l-page var(--tt) ease, --l-surface var(--tt) ease, --l-soft var(--tt) ease,
     --l-hover var(--tt) ease, --l-line var(--tt) ease, --l-line2 var(--tt) ease,
     --l-tint var(--tt) ease, --l-text var(--tt) ease, --l-muted var(--tt) ease,
-    --l-fg var(--tt) ease, --l-t1 var(--tt) ease, --l-t2 var(--tt) ease, --l-t3 var(--tt) ease;
+    --l-accent var(--tt) ease, --l-fg var(--tt) ease,
+    --l-t1 var(--tt) ease, --l-t2 var(--tt) ease, --l-t3 var(--tt) ease;
 }
-/* пока двигаешь ползунок, цвет догоняет палец почти сразу */
-:root.live { --tt: .1s; }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
   --l-page: 7%;   --l-surface: 11%; --l-soft: 16%;  --l-hover: 19%;
   --l-line: 21%;  --l-line2: 30%;   --l-tint: 23%;
-  --l-text: 93%;  --l-muted: 62%;   --l-fg: 8%;
+  --l-text: 93%;  --l-muted: 62%;   --l-accent: 92%; --l-fg: 8%;
   --l-t1: 70%;    --l-t2: 45%;      --l-t3: 22%;
 }
+
+/* пока тема меняется, свои переходы у элементов выключены (см. appearance.js) */
+:root.switching * { transition: none !important; }
 
 /* ---------- основа ---------- */
 
@@ -111,7 +104,7 @@ aside {
 }
 
 /* иконка и текст на одной линии */
-.logo, nav button, .settings-button, h1, #notes h2, #banner, #list b:has(.icon) {
+.logo, nav button, #notes h2, #robots-box h2, #banner, #list b:has(.icon) {
   display: flex;
   align-items: center;
 }
@@ -119,7 +112,7 @@ aside {
 .logo { margin: 0 12px 24px; }
 .logo svg { width: 50px; height: 43px; }
 
-nav button, .settings-button {
+nav button {
   width: 100%;
   padding: 11px 14px;
   margin-bottom: 4px;
@@ -132,51 +125,216 @@ nav button, .settings-button {
   cursor: pointer;
   transition: background var(--fast), color var(--fast);
 }
-nav button:hover, .settings-button:hover { background: var(--hover); color: var(--text); }
+nav button:hover { background: var(--hover); color: var(--text); }
 nav button.active { background: var(--accent-soft); color: var(--text); font-weight: 600; }
 
-.settings-wrap { margin-top: auto; }
-.settings-button { margin-bottom: 0; }
-
+/* Справа два блока друг под другом: узкая шапка и содержимое под ней.
+   Линия между ними общая, а углы у обоих скруглены: на стыке рамка
+   расходится двумя дугами, вверх и вниз, как лежащая буква Y. */
 main {
   flex: 1;
   min-width: 0;
   margin: 14px;
-  overflow-y: auto;
-  scrollbar-width: none;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: 24px 32px 48px;
+  display: flex;
+  flex-direction: column;
 }
-main::-webkit-scrollbar { display: none; }
 
 header {
-  display: flex;
-  justify-content: space-between;
+  position: relative;
+  z-index: 6;
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 1fr minmax(200px, 340px) 1fr;
   align-items: center;
-  gap: 12px;
-  min-height: 68px;
-  margin-bottom: 12px;
+  gap: 16px;
+  height: 56px;
+  padding: 0 12px 0 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px 20px 14px 14px;
 }
+.search { grid-column: 2; }
+.header-right { grid-column: 3; display: flex; align-items: center; justify-self: end; gap: 8px; }
+
+.content {
+  flex: 1;
+  min-height: 0;
+  margin-top: -1px; /* верхняя рамка ложится на нижнюю рамку шапки: линия одна */
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 24px 32px 48px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px 14px 20px 20px;
+}
+.content::-webkit-scrollbar { display: none; }
+
+.page-title { margin-bottom: 22px; }
 h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
-.header-right { display: flex; align-items: center; gap: 16px; }
+.subtitle { margin: 4px 0 0; color: var(--muted); font-size: 14px; line-height: 1.4; }
+
+/* ---------- поиск ---------- */
+
+/* Стеклянное поле. Место в шапке держит .search, а само поле (.search-box)
+   лежит поверх: когда есть результаты, оно вытягивается вниз и накрывает страницу. */
+.search { position: relative; height: 34px; }
+.search-box {
+  --glass: color-mix(in srgb, var(--surface) 62%, transparent);
+  --shine: rgb(255 255 255 / 70%);
+  position: absolute;
+  z-index: 10;
+  top: 0;
+  left: 0;
+  right: 0;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: var(--glass);
+  backdrop-filter: blur(18px) saturate(1.6);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  /* сверху тонкий блик, снизу мягкая тень: поэтому поле выглядит как стекло */
+  box-shadow:
+    inset 0 1px 0 var(--shine),
+    inset 0 -1px 0 rgb(0 0 0 / 3%),
+    0 1px 3px rgb(0 0 0 / 6%);
+  overflow: hidden;
+  transition:
+    border-radius .35s cubic-bezier(.22, 1, .36, 1),
+    box-shadow .35s ease,
+    border-color var(--fast),
+    scale .35s cubic-bezier(.22, 1, .36, 1);
+}
+:root[data-theme="dark"] .search-box { --glass: color-mix(in srgb, var(--soft) 70%, transparent); --shine: rgb(255 255 255 / 8%); }
+.search-box:hover { border-color: var(--line-strong); }
+.search-box:focus-within {
+  --glass: color-mix(in srgb, var(--surface) 80%, transparent);
+  border-color: var(--line-strong);
+  box-shadow:
+    inset 0 1px 0 var(--shine),
+    0 6px 20px rgb(0 0 0 / 8%);
+}
+:root[data-theme="dark"] .search-box:focus-within { --glass: color-mix(in srgb, var(--soft) 85%, transparent); }
+/* нажал на поле: оно чуть «пружинит» */
+.search-box:active:not(:focus-within) { scale: .985; }
+.search.open .search-box {
+  border-radius: 16px;
+  box-shadow:
+    inset 0 1px 0 var(--shine),
+    0 18px 44px rgb(0 0 0 / 16%);
+}
+
+.search-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  color: var(--muted);
+  cursor: text;
+}
+.search-field .icon { width: 16px; height: 16px; margin: 0; transition: color var(--fast), scale .35s cubic-bezier(.22, 1, .36, 1); }
+.search-box:focus-within .search-field .icon { color: var(--text); scale: 1.08; }
+
+/* поле ввода и серое продолжение под ним: шрифт одинаковый, чтобы буквы совпали */
+.search-input { position: relative; flex: 1; min-width: 0; height: 100%; }
+.search-input input, .search-ghost {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  font-size: 13.5px;
+  letter-spacing: normal;
+}
+.search-input input {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  outline: none;
+}
+.search-input input::placeholder { color: var(--muted); }
+.search-input input::-webkit-search-cancel-button { display: none; }
+.search-ghost {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  white-space: pre;
+  pointer-events: none;
+}
+.search-ghost span:first-child { color: transparent; }
+.search-ghost span:last-child { color: var(--muted); opacity: .75; }
+
+/* список под полем: высоту задаёт search.js, переход делает рост плавным */
+.search-drop {
+  height: 0;
+  overflow: hidden;
+  transition: height .38s cubic-bezier(.22, 1, .36, 1);
+}
+.search-results {
+  max-height: 380px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 4px 6px 6px;
+  border-top: 1px solid var(--line);
+}
+.search-results small {
+  display: block;
+  padding: 10px 10px 4px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.search-results button {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background .15s ease;
+}
+.search-results button.active { background: color-mix(in srgb, var(--text) 7%, transparent); }
+.search-results b {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.search-results button span { display: block; color: var(--muted); font-size: 12px; }
+.search-results mark {
+  background: transparent;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.search-empty { margin: 0; padding: 14px 10px; color: var(--muted); font-size: 13px; }
+
+/* первое раскрытие: строки проявляются сверху вниз друг за другом */
+.search.appearing .search-results > * { animation: search-in .32s cubic-bezier(.22, 1, .36, 1) both; }
+.search.appearing .search-results button { animation-delay: calc(var(--i, 0) * 30ms + 40ms); }
+@keyframes search-in { from { opacity: 0; translate: 0 -6px; } }
 
 /* ---------- часы ---------- */
 
 .clock {
   display: flex;
   align-items: center;
-  font-size: 23px;
+  font-size: 17px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   user-select: none;
 }
 .unit { display: flex; flex-direction: column; align-items: center; }
-.unit span { min-width: 31px; text-align: center; line-height: 1; }
+.unit span { min-width: 22px; text-align: center; line-height: 1; }
 .unit button {
-  width: 32px;
-  height: 20px;
+  width: 24px;
+  height: 13px;
   display: grid;
   place-items: center;
   border: 0;
@@ -187,17 +345,17 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
   transform: translateY(var(--hide));
   transition: opacity var(--fast), transform var(--fast), background var(--fast);
 }
-.unit button:first-child { --hide: 5px; }
-.unit button:last-child { --hide: -5px; }
+.unit button:first-child { --hide: 4px; }
+.unit button:last-child { --hide: -4px; }
 .unit button::before {
   content: '';
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   border: solid var(--accent);
   border-width: 2px 0 0 2px;
 }
-.unit button:first-child::before { transform: translateY(1px) rotate(45deg); }
-.unit button:last-child::before { transform: translateY(-1px) rotate(225deg); }
+.unit button:first-child::before { transform: translateY(1.5px) rotate(45deg); }
+.unit button:last-child::before { transform: translateY(-1.5px) rotate(225deg); }
 .clock:hover button, .clock:has(:focus-visible) button { opacity: 1; transform: none; }
 .unit button:hover { background: var(--accent-soft); }
 @media (hover: none) { .unit button { opacity: 1; transform: none; } }
@@ -220,19 +378,12 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
   transition: opacity var(--fast), transform var(--fast), visibility var(--fast);
 }
 .left .popup { right: auto; left: 0; }
-.up .popup {
-  top: auto;
-  bottom: calc(100% + 8px);
-  right: auto;
-  left: 0;
-  transform: translateY(6px) scale(.98);
-}
-.popup.open, .up .popup.open { opacity: 1; visibility: visible; transform: none; }
+.popup.open { opacity: 1; visibility: visible; transform: none; }
 
-.bell {
+.round-button {
   position: relative;
-  width: 42px;
-  height: 42px;
+  width: 34px;
+  height: 34px;
   display: grid;
   place-items: center;
   border: 1px solid var(--line);
@@ -241,22 +392,24 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
   cursor: pointer;
   transition: background var(--fast);
 }
-.bell .icon { margin: 0; }
-.bell:hover { background: var(--soft); }
+.round-button .icon { width: 17px; height: 17px; margin: 0; }
+.round-button:hover { background: var(--soft); }
+.theme-toggle .icon { animation: theme-icon .3s ease; }
+@keyframes theme-icon { from { opacity: 0; rotate: -60deg; scale: .6; } }
 .badge {
   position: absolute;
-  top: -3px;
-  right: -3px;
-  min-width: 19px;
-  height: 19px;
-  padding: 0 5px;
+  top: -4px;
+  right: -4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
   border: 2px solid var(--surface);
   border-radius: 10px;
   background: var(--accent);
   color: var(--accent-fg);
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 700;
-  line-height: 15px;
+  line-height: 12px;
   text-align: center;
   transition: scale var(--fast);
 }
@@ -456,17 +609,17 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
   grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
   gap: 14px;
 }
-#list li {
+#list > li {
   padding: 18px;
   border-radius: 12px;
   transition: border-color var(--fast), opacity var(--fast);
 }
-#list li:not(.heading):not(.empty):not(.add-card) {
+#list > li:not(.heading):not(.empty):not(.add-card) {
   background: var(--surface);
   border: 1px solid var(--line);
 }
-#list li:not(.heading):not(.empty):not(.add-card):hover { border-color: var(--line-strong); }
-#list li.done { background: var(--soft); }
+#list > li:not(.heading):not(.empty):not(.add-card):hover { border-color: var(--line-strong); }
+#list > li.done { background: var(--soft); }
 #list b { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
 #list p { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
 #list p.warning { color: var(--text); font-size: 13px; font-weight: 600; }
@@ -489,7 +642,7 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
 }
 .actions button:hover { background: var(--accent-soft); }
 
-#list li.add-card { padding: 0; display: grid; border: 1.5px dashed var(--line-strong); }
+#list > li.add-card { padding: 0; display: grid; border: 1.5px dashed var(--line-strong); }
 .add-card button {
   min-height: 96px;
   border: 0;
@@ -501,6 +654,36 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
   transition: color var(--fast);
 }
 .add-card button:hover { color: var(--accent); }
+
+/* дела человека в карточке на вкладке «Семья» */
+.person-tasks {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.person-tasks small { display: block; color: var(--muted); font-size: 12px; font-weight: 600; }
+.person-tasks ul { list-style: none; margin: 6px 0 0; padding: 0; }
+.person-tasks label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: 14px;
+  cursor: pointer;
+}
+.person-tasks span { overflow-wrap: anywhere; transition: color var(--fast); }
+.person-tasks .checked span { text-decoration: line-through; color: var(--muted); }
+
+/* дома / не дома: точка перед текстом */
+#list p.presence { display: flex; align-items: center; gap: 7px; }
+.presence::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid var(--muted);
+  border-radius: 50%;
+}
+.presence.home::before { background: var(--text); border-color: var(--text); }
 
 /* ---------- заметки ---------- */
 
@@ -524,7 +707,7 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
   font-size: 14px;
 }
 #note-list li:last-child { border-bottom: 0; }
-#note-list input {
+#note-list input, .person-tasks input {
   appearance: none;
   position: relative;
   width: 23px;
@@ -537,9 +720,9 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
   cursor: pointer;
   transition: border-color var(--fast);
 }
-#note-list input:hover { border-color: var(--muted); }
-#note-list input:checked { border-color: var(--text); }
-#note-list input::after {
+#note-list input:hover, .person-tasks input:hover { border-color: var(--muted); }
+#note-list input:checked, .person-tasks input:checked { border-color: var(--text); }
+#note-list input::after, .person-tasks input::after {
   content: '';
   position: absolute;
   left: 7px;
@@ -553,7 +736,7 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
   transform: rotate(45deg) scale(.5);
   transition: opacity var(--fast), transform var(--fast);
 }
-#note-list input:checked::after { opacity: 1; transform: rotate(45deg); }
+#note-list input:checked::after, .person-tasks input:checked::after { opacity: 1; transform: rotate(45deg); }
 #note-list span { flex: 1; overflow-wrap: anywhere; transition: color var(--fast); }
 #note-list .checked span { text-decoration: line-through; color: var(--muted); }
 #note-list button, #notice-list button {
@@ -569,35 +752,39 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
 }
 #note-list button:hover, #notice-list button:hover { background: var(--accent-soft); color: var(--text); }
 
-/* ---------- правый сайдбар с роботами ---------- */
+/* ---------- сводка по роботам (на Обзоре) ---------- */
 
-.right {
-  width: 250px;
-  margin: 14px 14px 14px 0;
-  padding: 20px 14px;
-  overflow-y: auto;
-  scrollbar-width: none;
+#robots-box {
+  margin-top: 28px;
+  padding: 20px;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius: 12px;
 }
-.right::-webkit-scrollbar { display: none; }
-.right h2 { margin: 0 0 14px; font-size: 18px; }
+#robots-box[hidden] { display: none; }
+#robots-box h2 { margin: 0 0 14px; font-size: 18px; }
 
-.summary { display: flex; gap: 6px; margin-bottom: 6px; }
+.summary { display: grid; grid-template-columns: repeat(3, minmax(0, 180px)); gap: 8px; }
 .stat {
-  flex: 1;
   min-width: 0;
-  padding: 8px 8px 7px;
+  padding: 10px 12px;
   background: var(--soft);
-  border-radius: 8px;
+  border-radius: 10px;
 }
-.stat b { display: block; font-size: 19px; font-weight: 600; line-height: 1.2; }
-.stat span { display: block; color: var(--muted); font-size: 11px; line-height: 1.25; }
+.stat b { display: block; font-size: 22px; font-weight: 600; line-height: 1.2; }
+.stat span { display: block; color: var(--muted); font-size: 12px; line-height: 1.3; }
 
-#robot-list { list-style: none; margin: 0; padding: 0; }
+#robot-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+}
 #robot-list li.group {
-  margin: 16px 0 8px;
+  grid-column: 1 / -1;
+  margin: 12px 0 0;
   padding: 0 2px;
   color: var(--muted);
   font-size: 12px;
@@ -608,7 +795,6 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
   align-items: center;
   gap: 10px;
   padding: 9px 10px;
-  margin-bottom: 6px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -674,8 +860,10 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
 #robot-list li.off { background: var(--soft); border-color: var(--line-strong); }
 #robot-list li.off .dot { background: var(--surface); border-color: var(--muted); }
 
-/* карточка робота мигает, когда на него нажали в правой панели */
-#list li.flash { animation: flash 1.5s ease; }
+/* карточка мигает, когда её открыли из сводки или поиска */
+#list > li.flash { animation: flash 1.5s ease; }
+#note-list li.flash { animation: note-flash 1.5s ease; }
+@keyframes note-flash { 0%, 55% { background: var(--accent-soft); } }
 @keyframes flash {
   0%, 55% { border-color: var(--accent); box-shadow: 0 0 0 4px var(--ring); }
   100% { box-shadow: 0 0 0 4px transparent; }
@@ -704,7 +892,7 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
 /* ---------- кнопка "Сейчас" ---------- */
 
 .now-button {
-  padding: 7px 12px;
+  padding: 5px 10px;
   border: 0;
   border-radius: 8px;
   background: var(--accent-soft);
@@ -885,175 +1073,22 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
   cursor: pointer;
 }
 
-/* ---------- окно "Оформление" ---------- */
-
-.theme { width: 280px; max-width: calc(100vw - 24px); padding: 16px; }
-.theme h3 { margin: 0 0 14px; font-size: 14px; }
-.theme-block { margin-bottom: 14px; }
-.cap { display: block; margin-bottom: 8px; color: var(--muted); font-size: 12px; font-weight: 600; }
-
-.segment {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 10px;
-  background: var(--soft);
-}
-.segment button {
-  padding: 7px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background var(--fast), box-shadow var(--fast);
-}
-.segment button.active { background: var(--surface); box-shadow: 0 1px 4px rgb(0 0 0 / 14%); font-weight: 600; }
-
-.swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-.swatch {
-  aspect-ratio: 1;
-  padding: 0;
-  border: 2px solid transparent;
-  border-radius: 50%;
-  background: var(--swatch);
-  box-shadow: inset 0 0 0 3px var(--surface);
-  cursor: pointer;
-  transition: border-color var(--fast);
-}
-.swatch:hover { border-color: var(--line-strong); }
-.swatch.active { border-color: var(--text); }
-
-.range {
-  display: block;
-  width: 100%;
-  height: 10px;
-  margin: 0;
-  appearance: none;
-  border-radius: 6px;
-  outline: none;
-  cursor: pointer;
-}
-.range::-webkit-slider-runnable-track { height: 10px; background: transparent; }
-.range::-moz-range-track { height: 10px; background: transparent; }
-.range::-webkit-slider-thumb {
-  appearance: none;
-  width: 20px;
-  height: 20px;
-  margin-top: -5px;
-  border: 2px solid var(--text);
-  border-radius: 50%;
-  background: var(--surface);
-  box-shadow: 0 1px 4px rgb(0 0 0 / 25%);
-}
-.range::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
-  border: 2px solid var(--text);
-  border-radius: 50%;
-  background: var(--surface);
-  box-shadow: 0 1px 4px rgb(0 0 0 / 25%);
-}
-.range:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-#hue-range {
-  background: linear-gradient(90deg,
-    hsl(0 70% 55%), hsl(60 70% 50%), hsl(120 60% 45%),
-    hsl(180 65% 45%), hsl(240 70% 60%), hsl(300 65% 55%), hsl(360 70% 55%));
-}
-#sat-range { background: linear-gradient(90deg, hsl(var(--h) 0% 55%), hsl(var(--h) 100% 50%)); }
-
-.reset-button {
-  width: 100%;
-  padding: 8px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--soft);
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background var(--fast);
-}
-.reset-button:hover { background: var(--accent-soft); }
-
-/* ---------- панель роботов на узких экранах ---------- */
-
-.robots-toggle { display: none; }
-
 @media (max-width: 1100px) {
   aside { width: 200px; }
-
-  .robots-toggle {
-    display: grid;
-    position: fixed;
-    z-index: 25;
-    top: 50%;
-    right: 0;
-    width: 28px;
-    height: 28px;
-    margin-top: -14px;
-    padding: 0;
-    place-items: center;
-    border: 1px solid var(--line);
-    border-radius: 50%;
-    background: var(--surface);
-    box-shadow: 0 4px 14px rgb(0 0 0 / 12%);
-    cursor: pointer;
-    transition: right .4s cubic-bezier(.22, 1, .36, 1), background var(--fast);
-  }
-  .robots-toggle:hover { background: var(--soft); }
-  .robots-toggle::before {
-    content: '';
-    width: 6px;
-    height: 6px;
-    border: solid var(--text);
-    border-width: 0 0 2px 2px;
-    transform: translateX(1px) rotate(45deg);
-    transition: transform .4s cubic-bezier(.22, 1, .36, 1);
-  }
-
-  aside.right {
-    position: fixed;
-    z-index: 20;
-    margin: 0;
-    padding: 20px 14px;
-    top: 14px;
-    right: 14px;
-    bottom: 14px;
-    width: min(280px, calc(100vw - 28px));
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 20px;
-    box-shadow: 0 12px 32px rgb(0 0 0 / 14%);
-    visibility: hidden;
-    transform: translateX(calc(100% + 28px));
-    transition: transform .4s cubic-bezier(.22, 1, .36, 1), visibility .4s;
-  }
-  aside.right.show { visibility: visible; transform: none; }
-
-  aside.right #robot-list {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    scrollbar-width: none;
-  }
-  aside.right #robot-list::-webkit-scrollbar { display: none; }
-
-  /* кнопка уезжает на левую линию панели и разворачивает стрелку */
-  body:has(.right.show) .robots-toggle { right: min(280px, calc(100vw - 28px)); }
-  body:has(.right.show) .robots-toggle::before { transform: translateX(-1px) rotate(225deg); }
 }
 
 /* ---------- адаптив ---------- */
 
 @media (max-width: 700px) {
   .app { flex-direction: column; height: auto; min-height: 100vh; padding-top: 52px; padding-bottom: 76px; }
-  main { margin: 14px; padding: 20px 16px; }
-  header { flex-wrap: wrap; }
+  main { margin: 14px; }
+  /* на телефоне шапка в одну строку: поиск и справа кнопки; кнопка «Сейчас» без места, пока скрыта */
+  header { grid-template-columns: 1fr auto; gap: 10px; padding: 0 8px 0 10px; }
+  .search { grid-column: 1; }
+  .header-right { grid-column: 2; gap: 6px; }
+  .now-button:not(.show) { display: none; }
+  .content { overflow: visible; padding: 20px 16px; }
+
   #task-form:not([hidden]) { flex-direction: column; }
   #task-form input { flex: none; }
   .select { width: 100%; }
@@ -1089,7 +1124,7 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
   }
   .logo svg { width: 40px; height: 34px; }
   #nav { display: flex; flex: 1; gap: 4px; min-width: 0; }
-  nav button, .settings-button {
+  nav button {
     flex-direction: column;
     justify-content: center;
     gap: 2px;
@@ -1099,9 +1134,7 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.01em; }
     text-align: center;
   }
   nav button { flex: 1; min-width: 0; }
-  nav button .icon, .settings-button .icon { margin: 0; }
-  .settings-wrap { flex: 0 0 76px; margin: 0; }
-  .up .popup { left: auto; right: 0; }
+  nav button .icon { margin: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition-duration: 0s !important; animation: none !important; }

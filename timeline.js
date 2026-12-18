@@ -16,7 +16,7 @@ timeline.innerHTML = `
     <span><i class="station"></i>кто-то дома</span>
   </div>
 `
-$('header').after(timeline)
+$('.page-title').after(timeline)
 
 // Полосу можно кликнуть или тянуть маркер. Над курсором всплывает время,
 // а у отметок ещё и кто уходит или приходит.
@@ -141,11 +141,13 @@ function render() {
   banner.hidden = page === 'home'
   banner.innerHTML = icon(mode.id)
   banner.append(mode.info)
-  title.innerHTML = icon(page) + pages[page]
+  title.textContent = pages[page]
+  $('#subtitle').textContent = descriptions[page]
   form.hidden = page !== 'tasks'
-  $('#date-row').hidden = page !== 'home' && page !== 'tasks'
+  $('#date-row').hidden = page === 'robots'
   $('#date-text').textContent = longDate(selectedDate)
   $('#notes').hidden = page !== 'home'
+  $('#robots-box').hidden = page !== 'home'
   list.innerHTML = ''
   showRobotList()
   if (getNotices().map(notice => notice.title).join('|') !== noticeSig) showNotices()
